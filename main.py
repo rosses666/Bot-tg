@@ -1105,7 +1105,7 @@ async def rename_lot_save(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
 
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
     data   = await state.get_data()
     lot_id = data.get("rename_lot_id")
     new_name = message.text.strip()
@@ -1436,7 +1436,7 @@ async def existing_cancel_any(message: types.Message, state: FSMContext):
 async def existing_name(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
     name = message.text.strip()
     if not name:
         await message.answer("Имя не может быть пустым.", reply_markup=cancel_kb())
@@ -1512,7 +1512,7 @@ async def existing_phone(message: types.Message, state: FSMContext):
 async def existing_two_fa(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
     two_fa = message.text.strip()
     data   = await state.get_data()
 
@@ -1585,7 +1585,7 @@ async def no_session_cancel_any(message: types.Message, state: FSMContext):
 async def no_session_name(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
     name = message.text.strip()
     if not name:
         await message.answer("Имя не может быть пустым.", reply_markup=cancel_kb())
@@ -1632,7 +1632,7 @@ async def no_session_folder(message: types.Message, state: FSMContext):
 async def no_session_phone(message: types.Message, state: FSMContext):
     if message.from_user.id != ADMIN_ID:
         return
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
     phone      = normalize_phone(message.text)
     data       = await state.get_data()
     folder     = data.get("lot_folder", "")
@@ -1771,7 +1771,7 @@ async def no_session_two_fa(message: types.Message, state: FSMContext):
     else:
         await cleanup_login_client(admin_id)
 
-    await message.answer("", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Ок.", reply_markup=ReplyKeyboardRemove())
 
     session_base = data.get("session_base", "")
     session_path = session_base + ".session"
