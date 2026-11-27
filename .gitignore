@@ -1,0 +1,9 @@
+*.session
+*.session-journal
+shop.db
+__pycache__/
+*.pyc
+codes/
+userbot.session
+0
+
