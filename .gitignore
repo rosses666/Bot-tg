@@ -5,5 +5,5 @@ __pycache__/
 *.pyc
 codes/
 userbot.session
-0
+venv/
 

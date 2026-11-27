@@ -4,11 +4,5 @@ meta:
     name: pip
     version: "3.11"
 
-build:
-  requirements: requirements.txt
-
 run:
   command: python3 main.py
-  persistence:
-    mountPath: /data
-
