@@ -1,0 +1,16 @@
+meta:
+  environment: python
+  toolchain:
+    name: pip
+    version: "3.11"
+build:
+  requirementsPath: pip install aiogram==2.25.2 Telethon==1.36.0
+  useCache: true
+run:
+  scriptName: null
+  command: python3.10 main.py
+  persistenceMount: /data
+  containerPort: "80"
+  russianTrustedCa: false
+  singleton: true
+  zeroDowntime: false
