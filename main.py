@@ -43,7 +43,7 @@ log = logging.getLogger("shop_bot")
 # ─── Константы ────────────────────────────────────────────────────────────────
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-API_TOKEN            = "8815330933:AAGS5_uX8_qrH3VQewremIv3JgGNGOGBJkk"
+API_TOKEN            = "9097972958:AAFdLEIiKGOYi9F7Oh7lqj53sYl0ESflquk"
 ADMIN_ID             = 5905797853
 GIFT_TARGET_USERNAME = "@mnyadoxer"
 REVIEWS_USERNAME     = "revmnyadoxer"
