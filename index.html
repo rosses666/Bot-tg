@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Магазин аккаунтов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg:        #0f0f0f;
+      --surface:   #1a1a1a;
+      --card:      #242424;
+      --border:    #2e2e2e;
+      --accent:    #3b82f6;
+      --accent-h:  #2563eb;
+      --success:   #22c55e;
+      --danger:    #ef4444;
+      --text:      #f1f1f1;
+      --muted:     #9ca3af;
+      --radius:    12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-weight: 700; font-size: 17px; }
+    .balance-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .balance-badge span { color: var(--text); font-weight: 600; }
+
+    /* ── Main ── */
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+    /* ── Promo bar ── */
+    .promo-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .promo-bar input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .promo-bar input::placeholder { color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .promo-bar input:focus { border-color: var(--accent); }
+    .btn-promo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s;
+    }
+    .btn-promo:hover { background: var(--card); }
+    .promo-status {
+      font-size: 13px;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+    .promo-status.ok  { color: var(--success); }
+    .promo-status.err { color: var(--danger); }
+
+    /* ── Catalog ── */
+    .section-title {
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+    .catalog { display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── Card ── */
+    .lot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lot-info { flex: 1; min-width: 0; }
+    .lot-title {
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lot-desc {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .lot-price {
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .lot-price .original {
+      text-decoration: line-through;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 400;
+      margin-right: 4px;
+    }
+    .lot-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .btn-buy {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+    }
+    .btn-buy:hover  { background: var(--accent-h); }
+    .btn-buy:active { transform: scale(.97); }
+    .btn-buy:disabled {
+      background: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    /* ── Empty / Loading / Error ── */
+    .state-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 48px 16px;
+      font-size: 15px;
+    }
+    .state-msg .icon { font-size: 36px; margin-bottom: 10px; }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      animation: fadeIn .2s;
+    }
+    .modal-overlay.hidden { display: none; }
+    @keyframes fadeIn { from { opacity: 0; } }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px 32px;
+      width: 100%;
+      max-width: 600px;
+      animation: slideUp .2s;
+    }
+    @keyframes slideUp { from { transform: translateY(60px); opacity: 0; } }
+    .modal h2 { font-size: 18px; margin-bottom: 16px; }
+    .modal-field {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .modal-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .modal-value {
+      font-family: 'SF Mono', 'Courier New', monospace;
+      font-size: 15px;
+      word-break: break-all;
+      cursor: pointer;
+      user-select: all;
+    }
+    .modal-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .btn-close {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-close:hover { background: var(--accent-h); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🛒 Магазин</div>
+  <div class="balance-badge">Баланс: <span id="balanceVal">—</span> ₽</div>
+</header>
+
+<main>
+  <div class="promo-bar">
+    <input type="text" id="promoInput" placeholder="Промокод" maxlength="32" />
+    <button class="btn-promo" onclick="checkPromo()">Применить</button>
+  </div>
+  <div class="promo-status" id="promoStatus"></div>
+
+  <div class="section-title">Доступные лоты</div>
+  <div class="catalog" id="catalog">
+    <div class="state-msg">
+      <div class="spinner"></div>
+      Загрузка...
+    </div>
+  </div>
+</main>
+
+<!-- Modal: результат покупки -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <h2>✅ Покупка успешна</h2>
+    <div class="modal-field">
+      <div class="modal-label">Название</div>
+      <div class="modal-value" id="resTitle">—</div>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Телефон</div>
+      <div class="modal-value" id="resPhone">—</div>
+    </div>
+    <div class="modal-field" id="res2faWrap">
+      <div class="modal-label">2FA пароль</div>
+      <div class="modal-value" id="res2fa">—</div>
+    </div>
+    <div class="modal-field">
+      <div class="modal-label">Оплачено</div>
+      <div class="modal-value" id="resPaid">—</div>
+    </div>
+    <p class="modal-hint">Нажми на значение — скопируется. Данные показываются один раз!</p>
+    <button class="btn-close" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script defer>
+  // ── Config ────────────────────────────────────────────────────────────────
+  const API_BASE = "https://твой-бэкенд.onrender.com";   // ← замени на свой URL
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  const tg       = window.Telegram.WebApp;
+  let initData   = tg.initData || "";
+  let userId     = null;
+  let activePromo = null;   // { code, discount }
+
+  tg.ready();
+  tg.expand();
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      const res  = await post("/api/init", { init_data: initData });
+      userId     = res.user_id;
+      setBalance(res.balance);
+      renderCatalog(res.catalog);
+    } catch (e) {
+      showCatalogError(e.message || "Ошибка загрузки");
+    }
+  }
+
+  // ── Render catalog ────────────────────────────────────────────────────────
+  function renderCatalog(items) {
+    const container = document.getElementById("catalog");
+    if (!items || items.length === 0) {
+      container.innerHTML = `
+        <div class="state-msg">
+          <div class="icon">📭</div>
+          Лотов пока нет
+        </div>`;
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const item of items) {
+      const div = buildCard(item);
+      frag.appendChild(div);
+    }
+    container.innerHTML = "";
+    container.appendChild(frag);
+  }
+
+  function buildCard(item) {
+    const card = document.createElement("div");
+    card.className = "lot-card";
+    card.dataset.id    = item.id;
+    card.dataset.price = item.price;
+
+    const discount = activePromo ? activePromo.discount : 0;
+    const finalPrice = discount > 0
+      ? (item.price * (1 - discount / 100)).toFixed(2)
+      : null;
+
+    card.innerHTML = `
+      <div class="lot-info">
+        <div class="lot-title">${esc(item.title)}</div>
+        <div class="lot-desc">${esc(item.description || "")}</div>
+      </div>
+      <div class="lot-right">
+        <div class="lot-price">
+          ${finalPrice
+            ? `<span class="original">${item.price.toFixed(2)} ₽</span>${finalPrice} ₽`
+            : `${item.price.toFixed(2)} ₽`}
+        </div>
+        <button class="btn-buy" onclick="buy(${item.id})">Купить</button>
+      </div>
+    `;
+    return card;
+  }
+
+  // ── Balance ───────────────────────────────────────────────────────────────
+  function setBalance(val) {
+    document.getElementById("balanceVal").textContent = Number(val).toFixed(2);
+  }
+
+  // ── Promo ─────────────────────────────────────────────────────────────────
+  async function checkPromo() {
+    const code = document.getElementById("promoInput").value.trim();
+    const status = document.getElementById("promoStatus");
+    if (!code) return;
+
+    try {
+      const res = await post("/api/promo", { init_data: initData, promo_code: code });
+      activePromo = { code: res.code, discount: res.discount };
+      status.textContent = `✅ Скидка ${res.discount}% применена!`;
+      status.className   = "promo-status ok";
+      refreshPrices();
+    } catch (e) {
+      activePromo = null;
+      status.textContent = `❌ ${e.message}`;
+      status.className   = "promo-status err";
+      refreshPrices();
+    }
+  }
+
+  document.getElementById("promoInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkPromo();
+  });
+
+  function refreshPrices() {
+    // Перестраиваем карточки с обновлёнными ценами без полного re-fetch
+    const cards = document.querySelectorAll(".lot-card");
+    const frag  = document.createDocumentFragment();
+    const items = [];
+    for (const c of cards) {
+      items.push({ id: +c.dataset.id, price: +c.dataset.price,
+                   title: c.querySelector(".lot-title").textContent,
+                   description: c.querySelector(".lot-desc").textContent });
+    }
+    for (const item of items) frag.appendChild(buildCard(item));
+    const container = document.getElementById("catalog");
+    container.innerHTML = "";
+    container.appendChild(frag);
+  }
+
+  // ── Buy ───────────────────────────────────────────────────────────────────
+  async function buy(lotId) {
+    const btn = document.querySelector(`.lot-card[data-id="${lotId}"] .btn-buy`);
+    if (btn) { btn.disabled = true; btn.textContent = "..."; }
+
+    try {
+      const payload = {
+        init_data:  initData,
+        lot_id:     lotId,
+        promo_code: activePromo ? activePromo.code : null,
+      };
+      const res = await post("/api/buy", payload);
+
+      // Обновляем баланс (refetch)
+      refreshBalance();
+
+      // Убираем лот из каталога
+      const card = document.querySelector(`.lot-card[data-id="${lotId}"]`);
+      if (card) card.remove();
+
+      showResult(res);
+    } catch (e) {
+      tg.showAlert(e.message || "Ошибка покупки");
+      if (btn) { btn.disabled = false; btn.textContent = "Купить"; }
+    }
+  }
+
+  async function refreshBalance() {
+    try {
+      const res = await post("/api/init", { init_data: initData });
+      setBalance(res.balance);
+    } catch (_) {}
+  }
+
+  // ── Modal ─────────────────────────────────────────────────────────────────
+  function showResult(res) {
+    document.getElementById("resTitle").textContent = res.title || "—";
+    document.getElementById("resPhone").textContent = res.phone || "—";
+    const twoFaWrap = document.getElementById("res2faWrap");
+    if (res.two_fa) {
+      document.getElementById("res2fa").textContent = res.two_fa;
+      twoFaWrap.style.display = "";
+    } else {
+      twoFaWrap.style.display = "none";
+    }
+    document.getElementById("resPaid").textContent =
+      `${res.price_paid.toFixed(2)} ₽` +
+      (res.discount > 0 ? ` (скидка ${res.discount}%)` : "");
+    document.getElementById("modalOverlay").classList.remove("hidden");
+  }
+
+  function closeModal(e) {
+    if (!e || e.target.id === "modalOverlay" || e.currentTarget.tagName === "BUTTON") {
+      document.getElementById("modalOverlay").classList.add("hidden");
+    }
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function post(path, body) {
+    const resp = await fetch(API_BASE + path, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(body),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+    return data;
+  }
+
+  function showCatalogError(msg) {
+    document.getElementById("catalog").innerHTML = `
+      <div class="state-msg">
+        <div class="icon">⚠️</div>
+        ${esc(msg)}
+      </div>`;
+  }
+
+  // ── Start ─────────────────────────────────────────────────────────────────
+  init();
+</script>
+</body>
+</html>

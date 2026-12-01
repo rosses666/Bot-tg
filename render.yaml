@@ -1,0 +1,44 @@
+# render.yaml
+# Деплой двух сервисов из одного репо.
+# Env vars задаются в Render Dashboard → Environment.
+
+services:
+  # ── Web: FastAPI (API + index.html) ──────────────────────────────────────
+  - type: web
+    name: tg-shop-api
+    env: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: BOT_TOKEN
+        sync: false          # задай вручную в Dashboard
+      - key: RENDER
+        value: "1"
+    disk:
+      name: shop-data
+      mountPath: /data
+      sizeGB: 1
+
+  # ── Worker: aiogram bot ───────────────────────────────────────────────────
+  - type: worker
+    name: tg-shop-bot
+    env: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false          # через запятую: 123456789,987654321
+      - key: WEBAPP_URL
+        sync: false          # https://твой-фронт.vercel.app
+      - key: RENDER
+        value: "1"
+    disk:
+      name: shop-data        # тот же диск — shared между сервисами
+      mountPath: /data
+      sizeGB: 1
