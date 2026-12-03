@@ -494,8 +494,14 @@ async def fallback(msg: types.Message):
 # ── Entry point ───────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     if not BOT_TOKEN:
-        log.error("BOT_TOKEN не задан!")
-        sys.exit(1)
-    init_db()
-    log.info("Bot starting, admins: %s", ADMIN_IDS)
+        sys.exit("BOT_TOKEN is not set.")
+    
+    # Создаем новый цикл событий для Amvera/uvloop
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        
+    log.info("Бот запускается...")
     executor.start_polling(dp, skip_updates=True)
