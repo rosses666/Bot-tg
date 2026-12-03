@@ -496,7 +496,11 @@ if __name__ == "__main__":
     if not BOT_TOKEN:
         sys.exit("BOT_TOKEN is not set.")
     
-    # Создаем новый цикл событий для Amvera/uvloop
+    # 1. Принудительно создаем папку для БД и инициализируем таблицы
+    os.makedirs(os.path.dirname(DB_NAME), exist_ok=True)
+    init_db()
+    
+    # 2. Создаем цикл событий для Amvera
     try:
         loop = asyncio.get_event_loop()
     except RuntimeError:
