@@ -319,8 +319,11 @@
       setBalance(res.balance);
       renderCatalog(res.catalog);
     } catch (e) {
-      showCatalogError(e.message || "Ошибка загрузки");
-    }
+  // Если сервер вернул объект ошибки, достаем его
+  let errMsg = e.message;
+  if (e.detail) errMsg = e.detail;
+  showCatalogError(typeof errMsg === 'object' ? JSON.stringify(errMsg) : errMsg);
+}
   }
 
   // ── Render catalog ────────────────────────────────────────────────────────
